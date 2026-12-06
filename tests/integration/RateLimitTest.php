@@ -104,6 +104,21 @@ final class RateLimitTest extends TestCase
         $this->postLogin(self::randomIp(), 'rate-limit-other@example.com')->assertStatus(302);
     }
 
+    public function test_a_blocked_visitor_sees_a_translated_page_saying_how_long_to_wait(): void
+    {
+        config(['abuse.rate_limit_mode' => 'enforce']);
+
+        for ($i = 1; $i <= 20; $i++) {
+            $this->postLogin($this->ip, "rate-limit-$i@example.com", null, 'es');
+        }
+
+        $this->postLogin($this->ip, 'rate-limit-21@example.com', null, 'es')
+            ->assertStatus(429)
+            ->assertHeader('Retry-After')
+            ->assertSee('Demasiados intentos')
+            ->assertSee('Espera 1 min');
+    }
+
     public function test_enforce_throttles_feedback_per_client_ip(): void
     {
         config(['abuse.rate_limit_mode' => 'enforce']);
@@ -165,13 +180,13 @@ final class RateLimitTest extends TestCase
             ->post('/feedback', ['id_song' => 1, 'worked' => 1]);
     }
 
-    private function postLogin(string $ip, string $email, ?string $spoofedCfIp = null)
+    private function postLogin(string $ip, string $email, ?string $spoofedCfIp = null, string $locale = 'en')
     {
         $request = $this->withServerVariables(['REMOTE_ADDR' => $ip]);
         if ($spoofedCfIp !== null) {
             $request = $request->withHeader('CF-Connecting-IP', $spoofedCfIp);
         }
 
-        return $request->post('/en/login', ['email' => $email]);
+        return $request->post("/$locale/login", ['email' => $email]);
     }
 }
