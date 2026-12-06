@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ForgetAnonymousSession;
 use App\Support\LocaleAutodetector;
 use App\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
@@ -29,6 +30,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Blade forms still emit @csrf and the AJAX /feedback payload still merges
         // csrf_token(), so nothing else has to change. See tests/integration/CsrfProtectionTest.
         $middleware->validateCsrfTokens(except: ['*']);
+
+        // Prepended so it wraps StartSession and sees the session already saved.
+        $middleware->web(prepend: [ForgetAnonymousSession::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $e, Request $request) {
