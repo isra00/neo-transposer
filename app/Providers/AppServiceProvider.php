@@ -6,6 +6,7 @@ use App\View\Composers\PageTitleComposer;
 use GeoIp2\Database\Reader;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
@@ -111,7 +112,8 @@ class AppServiceProvider extends ServiceProvider
                 foreach ($maxPerWindow as $window => $max) {
                     // Laravel keeps one counter per limiter and key, so each window needs its own key.
                     $limits[] = match (config('abuse.rate_limit_mode')) {
-                        'enforce' => new Limit("$window:$ip", $max, $windows[$window]),
+                        'enforce' => (new Limit("$window:$ip", $max, $windows[$window]))
+                            ->response(fn (Request $request, array $headers) => self::blocked($name, $window, $max, $ip, $request, $headers)),
                         'shadow'  => self::shadowLimit($name, $window, $max, $windows[$window], $ip, $request),
                         default   => Limit::none(),
                     };
@@ -131,19 +133,37 @@ class AppServiceProvider extends ServiceProvider
         $hits = RateLimiter::hit("shadow:$name:$window:" . sha1($ip), $decaySeconds);
 
         if ($hits === $max + 1) {
-            Log::warning('Rate limit would block', [
-                'limiter'    => $name,
-                'window'     => $window,
-                'max'        => $max,
-                'ip'         => $ip,
-                // Should equal 'ip'; a mismatch means the request didn't come through Cloudflare.
-                'cf_ip'      => $request->header('CF-Connecting-IP'),
-                'path'       => $request->path(),
-                'user_agent' => $request->userAgent(),
-            ]);
+            Log::warning('Rate limit would block', self::logContext($name, $window, $max, $ip, $request));
         }
 
         return Limit::none();
+    }
+
+    /**
+     * Logs the first blocked request per IP and window (a flood would otherwise flood the log
+     * too), then lets Laravel answer the usual 429, rendered by errors/429.
+     */
+    private static function blocked(string $name, string $window, int $max, string $ip, Request $request, array $headers): never
+    {
+        if (RateLimiter::hit("blocked:$name:$window:" . sha1($ip), (int) $headers['Retry-After']) === 1) {
+            Log::warning('Rate limit blocked', self::logContext($name, $window, $max, $ip, $request) + ['retry_after' => $headers['Retry-After']]);
+        }
+
+        throw new ThrottleRequestsException('Too Many Attempts.', null, $headers);
+    }
+
+    private static function logContext(string $name, string $window, int $max, string $ip, Request $request): array
+    {
+        return [
+            'limiter'    => $name,
+            'window'     => $window,
+            'max'        => $max,
+            'ip'         => $ip,
+            // Should equal 'ip'; a mismatch means the request didn't come through Cloudflare.
+            'cf_ip'      => $request->header('CF-Connecting-IP'),
+            'path'       => $request->path(),
+            'user_agent' => $request->userAgent(),
+        ];
     }
 
     private function initializeSession(): void

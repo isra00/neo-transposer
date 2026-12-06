@@ -6,7 +6,7 @@
  * Every protection has a mode, so it can be rolled out without blocking real users:
  *   off     - does nothing
  *   shadow  - only logs "would block" warnings to the Laravel log
- *   enforce - blocks with a 429 page and logs each block
+ *   enforce - blocks with a 429 page and logs "blocked" warnings (once per IP and window)
  */
 return [
 

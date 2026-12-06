@@ -119,6 +119,23 @@ final class RateLimitTest extends TestCase
             ->assertSee('Espera 1 min');
     }
 
+    public function test_enforce_logs_the_first_blocked_request_per_ip_and_window(): void
+    {
+        config(['abuse.rate_limit_mode' => 'enforce']);
+        Log::spy();
+
+        for ($i = 1; $i <= 25; $i++) {
+            $this->postLogin($this->ip, "rate-limit-$i@example.com");
+        }
+
+        Log::shouldHaveReceived('warning')
+            ->with('Rate limit blocked', \Mockery::on(fn ($ctx) => $ctx['ip'] === $this->ip
+                && $ctx['limiter'] === 'login'
+                && $ctx['window'] === 'per_minute'
+                && $ctx['retry_after'] > 0))
+            ->once();
+    }
+
     public function test_enforce_throttles_feedback_per_client_ip(): void
     {
         config(['abuse.rate_limit_mode' => 'enforce']);
