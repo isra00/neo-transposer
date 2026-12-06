@@ -99,36 +99,45 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
-        foreach (config('abuse.rate_limits_per_minute') as $name => $perMinute) {
-            RateLimiter::for($name, function (Request $request) use ($name, $perMinute) {
+        $windows = ['per_minute' => 60, 'per_hour' => 3600];
+
+        foreach (config('abuse.rate_limits') as $name => $maxPerWindow) {
+            RateLimiter::for($name, function (Request $request) use ($name, $maxPerWindow, $windows) {
                 // The visitor IP, resolved through the trusted proxies (App\Support\TrustedProxies).
                 // Not CF-Connecting-IP: a client bypassing Cloudflare could set that header freely.
                 $ip = (string) $request->ip();
+                $limits = [];
 
-                return match (config('abuse.rate_limit_mode')) {
-                    'enforce' => Limit::perMinute($perMinute)->by($ip),
-                    'shadow'  => self::shadowLimit($name, $perMinute, $ip, $request),
-                    default   => Limit::none(),
-                };
+                foreach ($maxPerWindow as $window => $max) {
+                    // Laravel keeps one counter per limiter and key, so each window needs its own key.
+                    $limits[] = match (config('abuse.rate_limit_mode')) {
+                        'enforce' => new Limit("$window:$ip", $max, $windows[$window]),
+                        'shadow'  => self::shadowLimit($name, $window, $max, $windows[$window], $ip, $request),
+                        default   => Limit::none(),
+                    };
+                }
+
+                return $limits;
             });
         }
     }
 
     /**
-     * Counts like the real limit but never blocks: logs once per IP and minute when the
+     * Counts like the real limit but never blocks: logs once per IP and window when the
      * limit would have kicked in, so we can check for false positives before enforcing.
      */
-    private static function shadowLimit(string $name, int $perMinute, string $ip, Request $request): Limit
+    private static function shadowLimit(string $name, string $window, int $max, int $decaySeconds, string $ip, Request $request): Limit
     {
-        $hits = RateLimiter::hit("shadow:$name:" . sha1($ip), 60);
+        $hits = RateLimiter::hit("shadow:$name:$window:" . sha1($ip), $decaySeconds);
 
-        if ($hits === $perMinute + 1) {
+        if ($hits === $max + 1) {
             Log::warning('Rate limit would block', [
                 'limiter'    => $name,
+                'window'     => $window,
+                'max'        => $max,
                 'ip'         => $ip,
                 // Should equal 'ip'; a mismatch means the request didn't come through Cloudflare.
                 'cf_ip'      => $request->header('CF-Connecting-IP'),
-                'per_minute' => $perMinute,
                 'path'       => $request->path(),
                 'user_agent' => $request->userAgent(),
             ]);
