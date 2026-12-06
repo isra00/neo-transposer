@@ -172,6 +172,10 @@
     "The address you have requested does not exist, or has been removed.": "O endereço que você solicitou não existe ou foi removido.",
     "You may have clicked on a broken link, or perhaps you wrote the URL manually and made a mistake.": "Você pode ter clicado em um link com problemas, ou talvez você escreveu a URL manualmente e cometeu um erro.",
     "Try to go back to the <a href=\":url\">home page</a>.": "Tente voltar ao <a href=\":url\">início</a>.",
+    "/* error-429 */": "",
+    "Too many attempts": "Tentativas demais",
+    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Você fez tentativas demais em pouco tempo. Aguarde :minutes min e tente novamente.",
+
     "/* error-419 */": "",
     "Your session has expired": "Sua sessão expirou",
     "The page was open for too long, so the form was not submitted.": "A página ficou aberta tempo demais, por isso o formulário não foi enviado.",

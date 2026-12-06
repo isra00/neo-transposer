@@ -32,7 +32,14 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $e, Request $request) {
-            app(LocaleAutodetector::class)->detect($request);
+            // A locale URL keeps its language even if the error came before SetLocaleFromUrl ran
+            // (the throttle runs first); only routes without one guess it.
+            $locale = $request->route()?->parameter('locale');
+            if (in_array($locale, array_keys(config('nt.languages')), true)) {
+                app()->setLocale($locale);
+            } else {
+                app(LocaleAutodetector::class)->detect($request);
+            }
 
             return null;
         });

@@ -196,6 +196,10 @@
     "You may have clicked on a broken link, or perhaps you wrote the URL manually and made a mistake.": "Vous avez peut-être cliqué sur un lien cassé, ou saisi l'adresse à la main et fait une erreur.",
     "Try to go back to the <a href=\":url\">home page</a>.": "Essayez de retourner à la <a href=\":url\">page d'accueil</a>.",
 
+    "/* error-429 */": "",
+    "Too many attempts": "Trop de tentatives",
+    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Vous avez fait trop de tentatives en peu de temps. Attendez :minutes min et réessayez.",
+
     "/* error-419 */": "",
     "Your session has expired": "Votre session a expiré",
     "The page was open for too long, so the form was not submitted.": "La page est restée ouverte trop longtemps, le formulaire n'a pas été envoyé.",
