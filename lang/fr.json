@@ -198,7 +198,7 @@
 
     "/* error-429 */": "",
     "Too many attempts": "Trop de tentatives",
-    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Vous avez fait trop de tentatives en peu de temps. Attendez :minutes min et réessayez.",
+    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Vous avez fait trop de tentatives en peu de temps. Attendez :minutes min et réessayez.",
 
     "/* error-419 */": "",
     "Your session has expired": "Votre session a expiré",

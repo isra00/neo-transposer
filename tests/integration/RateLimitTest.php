@@ -116,7 +116,7 @@ final class RateLimitTest extends TestCase
             ->assertStatus(429)
             ->assertHeader('Retry-After')
             ->assertSee('Demasiados intentos')
-            ->assertSee('Espera 1 min');
+            ->assertSee('Espera 1 min');
     }
 
     public function test_enforce_throttles_feedback_per_client_ip(): void

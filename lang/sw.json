@@ -174,7 +174,7 @@
     "Try to go back to the <a href=\":url\">home page</a>.": "Unaweza ukajaribu kurudi kwenye <a href=\":url\">mwanzoni</a>.",
     "/* error-429 */": "",
     "Too many attempts": "Majaribio mengi mno",
-    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Umejaribu mara nyingi mno kwa muda mfupi. Subiri dakika :minutes kisha ujaribu tena.",
+    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Umejaribu mara nyingi mno kwa muda mfupi. Subiri dakika :minutes kisha ujaribu tena.",
 
     "/* error-419 */": "",
     "Your session has expired": "Kipindi chako kimeisha",

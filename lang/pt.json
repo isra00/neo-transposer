@@ -174,7 +174,7 @@
     "Try to go back to the <a href=\":url\">home page</a>.": "Tente voltar ao <a href=\":url\">início</a>.",
     "/* error-429 */": "",
     "Too many attempts": "Tentativas demais",
-    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Você fez tentativas demais em pouco tempo. Aguarde :minutes min e tente novamente.",
+    "You have tried too many times in a short time. Please wait :minutes min and try again.": "Você fez tentativas demais em pouco tempo. Aguarde :minutes min e tente novamente.",
 
     "/* error-419 */": "",
     "Your session has expired": "Sua sessão expirou",
