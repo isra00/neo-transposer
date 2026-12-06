@@ -123,6 +123,24 @@
 </footer>
 @show
 
+<script>
+    // A second tap while a form's POST is in flight only resends it (one phone sent 19 logins in 13s).
+    // The button isn't disabled: that would drop its name=value, which some forms rely on.
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (e.defaultPrevented || form.method !== 'post') return;
+        if (form.classList.contains('sending')) {
+            e.preventDefault();
+            return;
+        }
+        form.classList.add('sending');
+    });
+    // Coming back with the Back button restores the page as it was left, still marked as sending.
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form.sending').forEach(function (form) { form.classList.remove('sending'); });
+    });
+</script>
+
 @hasSection('scripts')
 <script src="{{ url('/') }}/static/zepto.min.js"></script>
 @yield('scripts')

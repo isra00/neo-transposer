@@ -56,6 +56,10 @@ hr {
 button {
 	font-family: 'Droid Sans', Arial, sans-serif;
 }
+form.sending button {
+	opacity: .6;
+	cursor: progress;
+}
 
 .wrapper {
 	flex: 1 0 auto;
