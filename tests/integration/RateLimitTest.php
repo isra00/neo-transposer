@@ -87,6 +87,23 @@ final class RateLimitTest extends TestCase
         $this->postLogin($this->ip, 'rate-limit-21@example.com')->assertStatus(429);
     }
 
+    public function test_enforce_caps_login_per_hour_for_a_script_that_stays_under_the_minute_limit(): void
+    {
+        config(['abuse.rate_limit_mode' => 'enforce']);
+
+        for ($minute = 0; $minute < 3; $minute++) {
+            for ($i = 1; $i <= 20; $i++) {
+                $this->postLogin($this->ip, "rate-limit-$minute-$i@example.com")->assertStatus(302);
+            }
+            $this->travel(61)->seconds();
+        }
+
+        $this->postLogin($this->ip, 'rate-limit-61@example.com')->assertStatus(429);
+
+        // Another visitor is unaffected.
+        $this->postLogin(self::randomIp(), 'rate-limit-other@example.com')->assertStatus(302);
+    }
+
     public function test_enforce_throttles_feedback_per_client_ip(): void
     {
         config(['abuse.rate_limit_mode' => 'enforce']);
