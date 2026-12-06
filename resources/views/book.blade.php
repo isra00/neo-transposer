@@ -210,25 +210,21 @@
             {'base':'z','letters':/[\u007A\u24E9\uFF5A\u017A\u1E91\u017C\u017E\u1E93\u1E95\u01B6\u0225\u0240\u2C6C\uA763]/g}
         ]};
 
-    // prepare the map to basically replace every letter in a regexp string for a character class with all letters in this map. for instance, /ai/ would become *something like* /[aáäã][iíï]/ and so on
-    // this is however still breaking up with '[]' when they go in the highlights, since parentheses are not allowed inside
-    diacriticsApplyMap.regex = [];
-    for (var i = 0; i < diacriticsApplyMap.default.length; i++) {
-        var item = diacriticsApplyMap.default[i];
-        var base = '(?:' + item.base + '|' + item.letters.source + ')';
-        diacriticsApplyMap.regex.push({
-            'base': '$1' + base,
-            'letters': new RegExp('([^\\[\\\\])'+ base +'|^'+ base, 'g')
-        });
-    }
-
-    function applyDiacritics(str, which) {
-        which = which || 'default';
-        var changes = diacriticsApplyMap[which];
-        for (var i = 0; i < changes.length; i++) {
-            str = str.replace(changes[i].letters, changes[i].base);
+    // Map each single letter to a group matching it and its accented variants, e.g. "a" => (?:a|[aáäã...])
+    var diacriticsGroups = {};
+    diacriticsApplyMap.default.forEach(function(item) {
+        if (item.base.length === 1) {
+            diacriticsGroups[item.base] = '(?:' + item.base + '|' + item.letters.source + ')';
         }
-        return str;
+    });
+
+    // Build the pattern one character at a time, so the hex escapes of a group are never rewritten
+    // by a later letter, and escape the regex metacharacters the user may type.
+    // Accents in the search are dropped first, so "María" matches the same titles as "maria"
+    function applyDiacritics(str) {
+        return Array.from(str.normalize('NFD').replace(/[̀-ͯ]/g, '')).map(function(ch) {
+            return diacriticsGroups[ch] || ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }).join('');
     }
 
     var NTBook = {
@@ -274,7 +270,7 @@
                     if (sSearchString.length > 0) {
                         aElementsToHide.hide();
 
-                        var sSearchStringWithDiacritics = applyDiacritics(sSearchString, "regex");
+                        var sSearchStringWithDiacritics = applyDiacritics(sSearchString);
 
                         //Optional apostrophe before letters that can follow an elision
                         aElisionLetters.forEach(function(letter) {
