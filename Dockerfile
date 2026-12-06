@@ -48,6 +48,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev zlib
     a2enmod rewrite headers deflate expires
 
 COPY ./build/apache.conf /etc/apache2/sites-enabled/000-default.conf
+COPY ./build/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf
 
 # The app is copied last in each stage below, so a code change doesn't rebuild the
 # New Relic / xdebug layers.
