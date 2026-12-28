@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ForgetAnonymousSession;
+use App\Http\Middleware\SkipBrowserMonitoringOnRedirects;
 use App\Support\LocaleAutodetector;
 use App\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
@@ -33,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Prepended so it wraps StartSession and sees the session already saved.
         $middleware->web(prepend: [ForgetAnonymousSession::class]);
+
+        // Global, so it also covers the redirects of routes outside the `web` group.
+        $middleware->append(SkipBrowserMonitoringOnRedirects::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $e, Request $request) {
