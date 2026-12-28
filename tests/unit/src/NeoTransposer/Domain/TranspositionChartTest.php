@@ -22,11 +22,11 @@ class TranspositionChartTest extends TestCase
         // Exactly number of voices * 2 (1 for each voice + again in array_walk)
         $mockNc->expects($this->exactly(6))
             ->method('distanceWithOctave')
-            ->will($this->returnValue(12));
+            ->willReturn(12);
 
         $mockNc->expects($this->exactly(1))
             ->method('lowestNote')
-            ->will($this->returnValue('C1'));
+            ->willReturn('C1');
 
         $mockSong = $this->getMockBuilder(Song::class)
             ->disableOriginalConstructor()

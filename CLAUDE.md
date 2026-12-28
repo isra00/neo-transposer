@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Stack: Laravel 11, Blade, Docker, zepto.js, MySQL
+Stack: Laravel 13, PHP 8.5, Blade, Docker, zepto.js, MySQL
 
 ## Development
 

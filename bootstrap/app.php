@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // To restore protection, drop the `except` argument (or this call entirely): the
         // Blade forms still emit @csrf and the AJAX /feedback payload still merges
         // csrf_token(), so nothing else has to change. See tests/integration/CsrfProtectionTest.
-        $middleware->validateCsrfTokens(except: ['*']);
+        $middleware->preventRequestForgery(except: ['*']);
 
         // Prepended so it wraps StartSession and sees the session already saved.
         $middleware->web(prepend: [ForgetAnonymousSession::class]);

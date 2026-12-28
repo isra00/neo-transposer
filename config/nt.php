@@ -42,7 +42,7 @@ return [
     'seo_title_suffix'                       => 'Transpose chords',
     'canonical_domain'                       => 'neo-transposer.com',
 
-    'admins' => [env('NT_ADMIN_USERNAME') => ['ROLE_ADMIN', env('NT_ADMIN_PASSWORD')]],
+    'admins' => [(string) env('NT_ADMIN_USERNAME') => ['ROLE_ADMIN', env('NT_ADMIN_PASSWORD')]],
 
     'people_range'                           => ['B1', 'B2'],
 
