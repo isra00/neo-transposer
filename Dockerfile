@@ -1,4 +1,4 @@
-FROM composer:2.8.1 AS composer
+FROM composer:2.10.2 AS composer
 
 ARG WORKDIR="/app"
 
@@ -15,7 +15,7 @@ COPY . ${WORKDIR}
 RUN composer dump-autoload --optimize --classmap-authoritative
 
 # Same as above without dev packages, for the prod image
-FROM composer:2.8.1 AS composer-prod
+FROM composer:2.10.2 AS composer-prod
 
 ARG WORKDIR="/app"
 
@@ -33,8 +33,8 @@ COPY . ${WORKDIR}
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Pinned to >= 8.3.36 for PHP2Shell (CVE-2026-109618, CVE-2026-109619), and to 8.3.38 for Apache 2.4.72 (CVE-2026-137827)
-FROM php:8.3.38-apache AS nt-common
+# Not 8.6 yet: the New Relic agent (12.15) supports PHP up to 8.5
+FROM php:8.5.14-apache AS nt-common
 
 EXPOSE 80
 ENV TZ="Europe/Madrid"
@@ -81,7 +81,7 @@ COPY ./build/php-dev.ini /usr/local/etc/php/conf.d/neo-transposer-dev.ini
 
 #xdebug is not a core extension so it must be installed with PECL
 RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
-    && curl -fsSL https://getcomposer.org/download/2.8.1/composer.phar -o /usr/bin/composer.phar \
+    && curl -fsSL https://getcomposer.org/download/2.10.2/composer.phar -o /usr/bin/composer.phar \
     && chmod +x /usr/bin/composer.phar \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug \

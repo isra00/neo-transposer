@@ -4,17 +4,17 @@
     "type": "project",
     "license": "AGPL-3.0-or-later",
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
         "ext-curl": "*",
         "ext-pdo": "*",
         "geoip2/geoip2": "~2.5",
-        "laravel/framework": "^11.9",
-        "laravel/tinker": "^2.9",
+        "laravel/framework": "^13.49",
+        "laravel/tinker": "^3.2",
         "sentry/sentry-laravel": "^4.26",
         "symfony/cache": "^7.1"
     },
     "require-dev": {
-        "barryvdh/laravel-debugbar": "^3.14",
+        "barryvdh/laravel-debugbar": "^4.4",
         "codeception/codeception": "^5.1",
         "codeception/module-asserts": "^3.0",
         "codeception/module-db": "^3.1",
