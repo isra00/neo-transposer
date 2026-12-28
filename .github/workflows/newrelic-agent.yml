@@ -1,0 +1,35 @@
+name: Check New Relic agent version
+
+# Fails (so GitHub sends an email) when the PHP agent pinned in the Dockerfile isn't the
+# latest release. Monthly and apart from the tests, so it never blocks a build.
+on:
+  schedule:
+    - cron: '41 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-agent-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: 🔎 Compare the pinned agent with the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(sed -nE 's|.*/php_agent/archive/([0-9.]+)/.*|\1|p' Dockerfile)
+          latest=$(gh api repos/newrelic/newrelic-php-agent/releases/latest --jq '.tag_name | ltrimstr("v")')
+          echo "Pinned: $pinned, latest: $latest"
+          if [ -z "$pinned" ] || [ -z "$latest" ]; then
+            echo "::error::Could not read the pinned or the latest version"
+            exit 1
+          fi
+          if [ "$pinned" != "$latest" ]; then
+            echo "::error file=Dockerfile::New Relic PHP agent $pinned is outdated, update it to $latest"
+            exit 1
+          fi
