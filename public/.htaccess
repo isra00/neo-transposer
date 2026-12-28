@@ -15,6 +15,9 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # iOS asks for these at the root, whatever the <link> tag says
+    RewriteRule ^apple-touch-icon.*\.png$ static/img/apple-touch-icon.png [L]
+
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
@@ -33,7 +36,6 @@
 
 	# URLs usually requested by user agents
 	RewriteRule ^([a-z]+)\/login\/$ /$1/login [R=301,L]
-	RewriteRule ^(apple\-touch\-icon.*)$ /static/img/$1 [R=301,L]
 
 	RewriteCond %{REQUEST_FILENAME} !-f
 	RewriteRule ^ index.php [QSA,L]
