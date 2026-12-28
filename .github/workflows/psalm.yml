@@ -1,0 +1,53 @@
+name: Psalm
+
+# Follows user input through our PHP code and Blade templates to find security problems,
+# which CodeQL can't do for PHP. Findings go to the Security tab (Code scanning) and don't
+# fail the build.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  psalm:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Psalm is installed only here, so that its many dependencies stay out of composer.lock.
+      # Same Composer image (and PHP) as the Dockerfile.
+      - name: 📦 Install the dependencies and Psalm
+        run: |
+          docker run --rm -v "$PWD:/app" composer:2.10.2 \
+            composer require --dev --no-interaction --no-progress --no-scripts \
+            psalm/plugin-laravel:4.36.0 vimeo/psalm:7.57.0
+
+      # Psalm exits with 2 when it finds something, and with 1 when it can't run.
+      - name: 🕵️ Scan the code
+        run: |
+          docker run --rm -v "$PWD:/app" \
+            -e APP_ENV=testing \
+            -e APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            composer:2.10.2 \
+            php -d memory_limit=2G vendor/bin/psalm --no-cache --no-progress --report=psalm-all.sarif \
+            > /dev/null || [ $? -eq 2 ]
+
+      # Psalm also reports type issues; keep only the security ones.
+      - name: 🕵️ Keep the security findings
+        run: |
+          jq '.runs[0] |= (
+            ([.tool.driver.rules[] | select(.name | startswith("Tainted")) | .id]) as $ids
+            | .results |= map(select(.ruleId | IN($ids[])))
+            | .tool.driver.rules |= map(select(.id | IN($ids[])))
+          )' psalm-all.sarif > psalm.sarif
+
+      - name: 🕵️ Upload the results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: psalm.sarif
+          category: psalm

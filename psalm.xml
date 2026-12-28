@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+    Only for the security scan in .github/workflows/psalm.yml, which installs Psalm itself:
+    it isn't in composer.json. Types are PHPStan's job (phpstan.neon).
+-->
+<psalm
+    errorLevel="8"
+    runTaintAnalysis="true"
+    findUnusedCode="false"
+    xmlns="https://getpsalm.org/schema/config"
+>
+    <projectFiles>
+        <directory name="app"/>
+        <directory name="src"/>
+        <directory name="routes"/>
+        <ignoreFiles>
+            <directory name="vendor"/>
+        </ignoreFiles>
+    </projectFiles>
+    <plugins>
+        <pluginClass class="Psalm\LaravelPlugin\Plugin">
+            <!-- Checks the Blade templates too. They must stay out of projectFiles. -->
+            <blade/>
+            <!-- Fail instead of silently checking less. -->
+            <failOnInternalError value="true"/>
+        </pluginClass>
+    </plugins>
+</psalm>
