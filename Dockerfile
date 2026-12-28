@@ -33,8 +33,8 @@ COPY . ${WORKDIR}
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Pinned to >= 8.3.36 for PHP2Shell (CVE-2026-109618, CVE-2026-109619)
-FROM php:8.3.36-apache AS nt-common
+# Pinned to >= 8.3.36 for PHP2Shell (CVE-2026-109618, CVE-2026-109619), and to 8.3.38 for Apache 2.4.72 (CVE-2026-137827)
+FROM php:8.3.38-apache AS nt-common
 
 EXPOSE 80
 ENV TZ="Europe/Madrid"
@@ -61,7 +61,7 @@ COPY ./build/php-prod.ini /usr/local/etc/php/conf.d/neo-transposer-prod.ini
 # Install the New Relic APM PHP agent & daemon. To enable and configure it, add a /usr/local/etc/php/conf.d/newrelic.ini
 # https://docs.newrelic.com/docs/apm/agents/php-agent/advanced-installation/docker-other-container-environments-install-php-agent/#install-same-container
 RUN \
-  curl -L https://download.newrelic.com/php_agent/archive/10.19.0.9/newrelic-php5-10.19.0.9-linux.tar.gz | tar -C /tmp -zx && \
+  curl -L https://download.newrelic.com/php_agent/archive/12.15.0.45/newrelic-php5-12.15.0.45-linux.tar.gz | tar -C /tmp -zx && \
   export NR_INSTALL_USE_CP_NOT_LN=1 && \
   export NR_INSTALL_SILENT=1 && \
   /tmp/newrelic-php5-*/newrelic-install install && \
