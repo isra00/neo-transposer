@@ -13,7 +13,7 @@
     </div>
 </form>
 
-<script src="{{ url('') }}/static/mailcheck-1.1.2.min.js"></script>
+<script defer id="mailcheck-script" src="{{ url('') }}/static/mailcheck-1.1.2.min.js"></script>
 
 <script>
 
@@ -35,6 +35,12 @@
 
     function mcheck(inputElement) {
         if (inputElement.validity.valid) {
+            if (!window.Mailcheck) {
+                document.getElementById("mailcheck-script").onload = function () {
+                    mcheck(inputElement);
+                };
+                return false;
+            }
             Mailcheck.run({
                 email: inputElement.value,
                 suggested: function(suggestion) {
