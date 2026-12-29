@@ -45,10 +45,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev zlib
     mkdir /var/www/nt-sessions; \
     usermod -u 1000 www-data; \
     chown -R www-data:www-data /var/www; \
-    a2enmod rewrite headers deflate expires
+    a2enmod rewrite headers brotli deflate expires
 
 COPY ./build/apache.conf /etc/apache2/sites-enabled/000-default.conf
 COPY ./build/mpm_prefork.conf /etc/apache2/mods-available/mpm_prefork.conf
+# In mods-enabled so that it loads before deflate.conf: the first filter wins
+COPY ./build/brotli.conf /etc/apache2/mods-enabled/brotli.conf
 COPY ./build/apache-security.conf /etc/apache2/conf-enabled/zz-security.conf
 
 # The app is copied last in each stage below, so a code change doesn't rebuild the
