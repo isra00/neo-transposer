@@ -44,7 +44,7 @@
 		tooHigh: function() {
 			$(".test-area").hide();
 			$(".too-high").show();
-			gtag('event', 'HighestTooHigh', {'event_category': 'WizardError', 'event_label': 'user_id: {{ session('user')->id_user }}'});
+			gtag('event', 'HighestTooHigh', {'event_category': 'WizardError'});
 
 			$(document.getElementById("fsubmit")).click(function() {
 				$(document.getElementById("yes").parentNode).append(

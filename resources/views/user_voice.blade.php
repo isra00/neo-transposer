@@ -64,7 +64,7 @@
 			this.parentNode.style.display = 'none';
 			document.getElementById("voice-range").style.display = '';
 			document.getElementById("voice-range").classList.remove('hidden');
-			gtag('event', 'IKnowMyVoiceRange', {'event_category': 'Actions', 'event_label': '{{ session('user')->id_user }}'});
+			gtag('event', 'IKnowMyVoiceRange', {'event_category': 'Actions'});
 		});
 
 		document.getElementById("voice-range").addEventListener("submit", function(e) {
