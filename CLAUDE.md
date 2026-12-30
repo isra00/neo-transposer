@@ -11,7 +11,7 @@ Stack: Laravel 13, PHP 8.5, Blade, Docker, zepto.js, MySQL
 - Use `make start-local` + `make start-db-local` for development, `make test` for tests, `make bash` for shell.
 - Admin routes (HTTP basic auth) can be reached locally with the header `X-Admin-Bypass: local-dev` (only when `app.debug` is on), e.g. to check admin pages with curl or Chrome.
 - Web server logs are redirected to the container's stderr and stdout.
-- Commit directly to master branch.
+- Commit directly to master branch. Exception: software factory agents work on branches (see `FACTORY.md`).
 - Apply usual Laravel conventions.
 - Favor cohesion over decoupling. Code simplicity and maintainability are paramount.
 - Declare things in the narrowest scope that fits: a value used by only one method is a local variable, not a class constant or property. Promote it only when a second method needs it.

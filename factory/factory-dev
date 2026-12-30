@@ -1,0 +1,39 @@
+#!/bin/bash
+# What builders and reviewers can do with their local copy. Each agent may only use its own issue number.
+#   factory-dev <issue> test [codeception args]     unit and integration tests
+#   factory-dev <issue> acceptance [args]           browser tests
+#   factory-dev <issue> transpositions | lint | lint-fix | analyse
+#   factory-dev <issue> artisan <args> | sql "<query>" | exec <command in the container>
+#   factory-dev <issue> browse <steps.json>         drive a browser; screenshots go to .review/ (see browse.py)
+set -euo pipefail
+n=$1; verb=$2; shift 2
+[[ $n =~ ^[0-9]+$ ]] || { echo "bad issue number" >&2; exit 2; }
+app=factory-app-$n; root=$(cd "$(dirname "$0")/.." && pwd); dir=$root/tasks/$n
+box() { docker exec -u www-data "$app" "$@"; }
+case $verb in
+    test)           box vendor/bin/codecept run --no-colors --skip acceptance "$@" ;;
+    acceptance)     box vendor/bin/codecept run acceptance --no-colors -o "modules: config: WebDriver: host: factory-selenium" -o "modules: config: WebDriver: url: http://$app/" "$@" ;;
+    transpositions) box php artisan app:test-all-transpositions ;;
+    lint)           box vendor/bin/pint --test ;;
+    lint-fix)       box vendor/bin/pint ;;
+    analyse)        box vendor/bin/phpstan analyse --memory-limit=512M --no-progress ;;
+    artisan)        box php artisan "$@" ;;
+    sql)            docker exec factory-mysql mysql -uroot -proot -t "nt_$n" -e "$1" 2>/dev/null ;;
+    exec)           box "$@" ;;
+    browse)
+        file=$(cd "$(dirname "$1")" && pwd -P)/$(basename "$1")
+        [[ $file == "$(cd "$dir" && pwd -P)"/* && ! -L $file ]] || { echo "the steps file must be in your working copy" >&2; exit 2; }
+        docker cp -q "$root/bin/browse.py" factory-selenium:/tmp/browse.py
+        docker exec -i factory-selenium python3 /tmp/browse.py "http://$app" < "$file" | python3 -I -c '
+import base64, json, os, re, sys
+r = json.load(sys.stdin); d = sys.argv[1]
+if os.path.islink(d): sys.exit("bad .review")
+for name, data in r["shots"].items():
+    if not re.fullmatch(r"[\w-]+", name): sys.exit("bad screenshot name")
+    f = os.path.join(d, name + ".png")
+    if os.path.islink(f): sys.exit("bad screenshot file")
+    open(f, "wb").write(base64.b64decode(data)); print("saved .review/" + name + ".png")
+for v in r["js"]: print("js:", json.dumps(v, ensure_ascii=False))
+if "error" in r: sys.exit("error: " + r["error"])' "$dir/.review" ;;
+    *) sed -n 2,8p "$0" >&2; exit 2 ;;
+esac

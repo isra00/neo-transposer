@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": ["Bash(factory-dev $ISSUE *)", "Edit(/$TASK/**)", "Write(/$TASK/**)"],
+    "deny": ["Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.config/gh/**)", "Edit(/$TASK/factory/**)", "Edit(/$TASK/.github/**)",
+             "Bash(ssh *)", "Bash(scp *)", "Bash(gh *)", "Bash(git push *)", "Bash(docker *)", "WebFetch", "WebSearch", "Agent"]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["factory-dev $ISSUE *"],
+    "filesystem": {
+      "denyRead": ["$HOME/.ssh", "$HOME/.aws", "$HOME/.config", "$HOME/.my.cnf", "$HOME/.docker", "$HOME/Library/Keychains", "$HOME/Desktop/Personal/nt-infra", "$HOME/Desktop/Personal/nt"],
+      "allowRead": ["$HOME/.config/git"],
+      "allowWrite": ["$TASK"]
+    },
+    "network": { "allowedDomains": [], "allowUnixSockets": [], "allowLocalBinding": false }
+  }
+}
