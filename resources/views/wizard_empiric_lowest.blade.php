@@ -49,7 +49,7 @@
 		tooLow: function() {
 			$(".test-area").hide();
 			$(".too-low").show();
-			gtag('event', 'LowestFirst', {'event_category': 'WizardError', 'event_label': 'user_id: {{ session('user')->id_user }}'});
+			gtag('event', 'LowestFirst', {'event_category': 'WizardError'});
 			NTSound.stopSound();
 		},
 

@@ -53,15 +53,17 @@
             external: '{{ request()->get('external') }}'
         };
 
-        @if(session('user')->isLoggedIn())
-        dimensions.lowestNote = '{{ Auth::user()->range['lowest'] ?? '-' }}';
-        dimensions.highestNote = '{{ Auth::user()->range['highest'] ?? '-' }}';
-        dimensions.user_id = '{{ Auth::id() }}';
-        @endif
-
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
+        @if(session('user')->isLoggedIn())
+        // Before 'config', which sends the page view, so that it carries them.
+        gtag('set', 'user_properties', {
+            performance: '{{ session('user')->performance?->group() ?? 'none' }}',
+            lowestNote: '{{ session('user')->range?->lowest ?? '-' }}',
+            highestNote: '{{ session('user')->range?->highest ?? '-' }}'
+        });
+        @endif
         gtag('config', '{{ config('nt.analytics_id') }}', dimensions);
         gtag('set', 'content_group', '{{ app()->getLocale() }}');
     </script>
