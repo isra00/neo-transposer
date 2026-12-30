@@ -14,6 +14,7 @@
             </h2>
             <p>@lang('Choose <strong>2</strong> songs from the list and try to sing them with the chords suited to your voice. Please, <strong>report whether or not it has worked</strong>, so that the system may improve your performance.')</p>
             <p class="advice">@lang('Your voice:') {!! $your_voice !!}</p>
+            <img src="{{ url('/static/img/encourage-feedback-' . app()->getLocale() . '.png') }}" alt="">
         </div>
 
         @elseif($user_performance->reports() == 1)
@@ -26,6 +27,7 @@
                 <h2>@lang('Verify 1 more song')</h2>
                 <p>@lang('Please, try one more, and <strong>report whether or not it has worked</strong> so that the system may improve your performance.')</p>
             @endif
+                <img src="{{ url('/static/img/encourage-feedback-' . app()->getLocale() . '.png') }}" alt="">
             </div>
 
         @elseif($user_performance->reports() == 2 && session('user')->firstTime)
