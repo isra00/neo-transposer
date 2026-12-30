@@ -47,10 +47,7 @@ $(function() {
 		var eLowest = document.getElementById("lowest_note"),
 			eHighest = document.getElementById("highest_note"),
 			ePeopleLowest = document.getElementById("people_lowest_note"),
-			ePeopleHighest = document.getElementById("people_highest_note"),
-			chordInputs;
-			chords = []
-			noDuplicateChords = true;
+			ePeopleHighest = document.getElementById("people_highest_note");
 
 		if (eLowest.value.length && eHighest.value.length) {
 			if (NotesCalculator.noteNumber(eLowest.value) >= NotesCalculator.noteNumber(eHighest.value)) {
@@ -69,25 +66,17 @@ $(function() {
 				ePeopleLowest.setCustomValidity("");
 			}
 		}
+	});
 
-		chordInputs = document.getElementById("field-chords").querySelectorAll("input");
+	// Not on the form: in Edit song, the first form of the page is the book picker.
+	document.getElementById("field-chords").addEventListener("input", function() {
+		var chords = [];
 
-		(function (chords) {
-			chordInputs.forEach(input => {
-				if (!input.value.length) return;
-
-				if (chords.indexOf(input.value) > -1) {
-					noDuplicateChords = false;
-					input.setCustomValidity("Duplicate chord");
-				}
-				else {
-					chords.push(input.value);
-					if (noDuplicateChords) {
-						input.setCustomValidity("");
-					}
-				}
-			});
-		})(chords);
+		this.querySelectorAll("input").forEach(input => {
+			var isDuplicate = input.value.length > 0 && chords.includes(input.value);
+			input.setCustomValidity(isDuplicate ? "Duplicate chord" : "");
+			chords.push(input.value);
+		});
 	});
 });
 
