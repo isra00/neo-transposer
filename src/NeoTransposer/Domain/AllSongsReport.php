@@ -49,11 +49,7 @@ final class AllSongsReport
             $transposedSong->transpose($user->range);
 
             $feedbackWorked = $songRow['worked'];
-
-            // Users can say that a song worked without choosing which transposition: assume the first one.
-            $feedbackTranspositionWhichWorked = $feedbackWorked
-                ? ($songRow['transposition_which_worked'] ?: 'centered1')
-                : null;
+            $feedbackTranspositionWhichWorked = $feedbackWorked ? $songRow['transposition_which_worked'] : null;
 
             /** @see https://github.com/isra00/neo-transposer/issues/129#issuecomment-1086611165 */
             if (

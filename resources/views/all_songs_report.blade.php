@@ -37,6 +37,10 @@
     @foreach ($all_songs_transposed_with_fb as $item)
         <li>
             <h2>
+                {{-- Users can say that a song worked without choosing which transposition --}}
+                @if ($item->feedbackWorked && !$item->feedbackTranspositionWhichWorked)
+                    <span class="feedback green" title="@lang('You have reported this song as fitting your voice')">&#10004;</span>
+                @endif
                 <span class="page-number">{!! $item->transposedSong->song->page() ?? '&#248;' !!} · </span>
                 {{ $item->transposedSong->song->title() }}
                 @if(config('app.debug')) <a href="{{ route('transpose_song', ['id_song' => $item->transposedSong->song->idSong()]) }}">[{{ $item->transposedSong->song->idSong() }}]</a>@endif
