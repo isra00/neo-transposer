@@ -40,12 +40,14 @@ final class AnalyticsTest extends TestCase
         return $idUser;
     }
 
-    private function assertUserProperties(array $expected, string $html): void
+    private function assertUserProperties(string $score, array $notes, string $html): void
     {
+        $this->assertStringContainsString("const performanceScore = $score;", $html);
         $this->assertSame(1, preg_match("/gtag\('set', 'user_properties', \{(.*?)\}\);\s+gtag\('config'/s", $html, $block), 'No user properties before config');
         preg_match_all("/(\w+): '(.*?)'/", $block[1], $properties);
 
-        $this->assertSame($expected, array_combine($properties[1], $properties[2]));
+        $this->assertStringContainsString('performance: performanceGroup,', $block[1]);
+        $this->assertSame($notes, array_combine($properties[1], $properties[2]));
     }
 
     private function assertNoIdentity(int $idUser, string $html): void
@@ -61,7 +63,7 @@ final class AnalyticsTest extends TestCase
 
         $html = $this->get('/es/user/voice')->assertOk()->getContent();
 
-        $this->assertUserProperties(['performance' => 'none', 'lowestNote' => 'A#1', 'highestNote' => 'E3'], $html);
+        $this->assertUserProperties('null', ['lowestNote' => 'A#1', 'highestNote' => 'E3'], $html);
         $this->assertStringNotContainsString('dimensions.', $html);
         $this->assertStringContainsString("gtag('event', 'IKnowMyVoiceRange', {'event_category': 'Actions'});", $html);
         $this->assertNoIdentity($idUser, $html);
@@ -69,27 +71,28 @@ final class AnalyticsTest extends TestCase
 
     public function test_a_user_without_voice_range_sends_a_dash_for_the_notes(): void
     {
-        $noNotes = ['performance' => 'none', 'lowestNote' => '-', 'highestNote' => '-'];
+        $noNotes = ['lowestNote' => '-', 'highestNote' => '-'];
 
         // A user who has just registered has no range at all; one read from the DB has an empty one.
         $this->logIn(null);
-        $this->assertUserProperties($noNotes, $this->get('/es/user/voice')->assertOk()->getContent());
+        $this->assertUserProperties('null', $noNotes, $this->get('/es/user/voice')->assertOk()->getContent());
 
         session('user')->range = new NotesRange(null, null);
-        $this->assertUserProperties($noNotes, $this->get('/es/user/voice')->assertOk()->getContent());
+        $this->assertUserProperties('null', $noNotes, $this->get('/es/user/voice')->assertOk()->getContent());
     }
 
     public function test_the_page_after_giving_feedback_sends_the_updated_performance(): void
     {
         $this->logIn(new NotesRange('A1', 'E3'));
 
-        // Performance after each answer: 1/1, 1/2, 2/3 and 3/4.
-        foreach ([[1, '100'], [0, '50-74'], [1, '50-74'], [1, '75-99']] as $i => [$worked, $expected]) {
+        // First 1 of 1 worked, then 1 of 2.
+        foreach ([[1, '1'], [0, '0.5']] as $i => [$worked, $expected]) {
             $this->post('/feedback', ['id_song' => $i + 1, 'worked' => $worked], ['X-Requested-With' => 'XMLHttpRequest'])
                 ->assertOk();
 
             $this->assertUserProperties(
-                ['performance' => $expected, 'lowestNote' => 'A1', 'highestNote' => 'E3'],
+                $expected,
+                ['lowestNote' => 'A1', 'highestNote' => 'E3'],
                 $this->get('/es/user/voice')->assertOk()->getContent()
             );
         }

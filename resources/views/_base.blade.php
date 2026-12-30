@@ -57,9 +57,13 @@
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         @if(session('user')->isLoggedIn())
+        // From 0 to 1, or null if the user has not given any feedback.
+        const performanceScore = {{ session('user')->performance?->reports() ? session('user')->performance->score() : 'null' }};
+        const performanceGroup = performanceScore === null ? 'none'
+            : ['0-24', '25-49', '50-74', '75-99', '100'][Math.floor(performanceScore * 4)];
         // Before 'config', which sends the page view, so that it carries them.
         gtag('set', 'user_properties', {
-            performance: '{{ session('user')->performance?->group() ?? 'none' }}',
+            performance: performanceGroup,
             lowestNote: '{{ session('user')->range?->lowest ?? '-' }}',
             highestNote: '{{ session('user')->range?->highest ?? '-' }}'
         });
