@@ -318,62 +318,115 @@ footer {
  * BOOK
  */
 
+/* The picture is cut off by the edge of the banner. It is out of the flow, so that
+   its size adapts to the height of the text and never makes the banner taller. */
 .encourage-feedback {
-	background-color: #f3f3f3;
-	background-position: 114% center;
-	background-size: 36%;
-	background-repeat: no-repeat;
-	padding: 1em 31% .5em 1em;
+	--picture-size: min(37vw, 215px);
+	--picture-visible: .85;
+	--picture-column: calc(var(--picture-size) * var(--picture-visible) - 1em);
+
+	position: relative;
+	overflow: hidden;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--picture-column);
+	column-gap: 1em;
+	padding: 1em;
 	margin-bottom: 4%;
+	background-color: #f3f3f3;
 	box-shadow: 1px 1px 3px silver;
 	border-radius: .3em;
 }
-	.lang-es .encourage-feedback {
-		background-image: url(img/encourage-feedback-es.png);
-	}
-	.lang-sw .encourage-feedback {
-		background-image: url(img/encourage-feedback-sw.png);
-	}
-	.lang-en .encourage-feedback {
-		background-image: url(img/encourage-feedback-en.png);
-	}
-	.lang-pt .encourage-feedback {
-		background-image: url(img/encourage-feedback-pt.png);
-	}
-	.lang-it .encourage-feedback {
-		background-image: url(img/encourage-feedback-it.png);
-	}
-
-	.encourage-feedback h2 {
-		margin-top: 0;
+	.encourage-feedback h2,
+	.encourage-feedback p {
+		grid-column: 1;
+		margin: 0;
 	}
 	.encourage-feedback p {
-		margin-top: 1.5em;
+		margin-top: 1em;
 	}
 	.encourage-feedback .advice {
 		text-align: left;
 		color: #444;
-		margin: 0 0 2%;
+	}
+	.encourage-feedback img {
+		position: absolute;
+		top: 50%;
+		right: 0;
+		height: min(100% - 1em, var(--picture-size));
+		transform: translate(calc(100% * (1 - var(--picture-visible))), -50%);
 	}
 
+	/* Its text is shorter, so the picture is smaller and needs less room */
 	.img-left {
-		background-position: -14% center;
-		padding-left: 31%;
-		padding-right: 1em;
+		--picture-size: min(37vw, 125px);
+		grid-template-columns: var(--picture-column) minmax(0, 1fr);
 	}
+		.img-left h2,
+		.img-left p {
+			grid-column: 2;
+		}
+		.img-left img {
+			right: auto;
+			left: 0;
+			transform: translate(calc(-100% * (1 - var(--picture-visible))), -50%);
+		}
 
-	.lang-en .achieved-minimum-fb,
-	.lang-es .achieved-minimum-fb,
-	.lang-pt .achieved-minimum-fb,
-	.lang-sw .achieved-minimum-fb {
-		background: #f3f3f3 url(img/burning-guitar.png) 3% center no-repeat;
+	.achieved-minimum-fb {
+		display: block;
+		background: #f3f3f3 url(img/burning-guitar.png) 1em center no-repeat;
 		padding-left: 130px;
-		padding-right: 1em;
 	}
 	.achieved-minimum-fb.all-negative {
 		background-image: none;
-		padding-left: 1em;
+		padding: 1em;
 	}
+
+@media only screen and (max-width: 40rem) {
+	.encourage-feedback {
+		box-shadow: none;
+	}
+}
+
+/* The title takes the full width, and the picture is only next to the text */
+@media only screen and (max-width: 27.49rem) {
+	.encourage-feedback h2 {
+		grid-column: 1 / -1;
+	}
+	.encourage-feedback img {
+		grid-row-start: 2;
+	}
+}
+
+@media only screen and (max-width: 25rem) {
+	.achieved-minimum-fb {
+		background-position: center 1em;
+		padding: calc(1em + 100px) 1em 1em;
+	}
+		.achieved-minimum-fb h2 {
+			text-align: center;
+		}
+}
+
+@media only screen and (max-width: 23rem) {
+	.encourage-feedback {
+		--picture-visible: .7;
+	}
+}
+
+/* No room next to the text: the whole picture goes below */
+@media only screen and (max-width: 21rem) {
+	.encourage-feedback {
+		display: block;
+	}
+		.encourage-feedback img {
+			position: static;
+			display: block;
+			width: 50%;
+			height: auto;
+			margin: 1em auto 0;
+			transform: none;
+		}
+}
 
 .change-book {
 	float: right;
@@ -2689,25 +2742,6 @@ td.red {
 
 	/* Book */
 
-	.encourage-feedback {
-		background-position: 112% center;
-		background-size: 40%;
-		padding: 3% 35% .5em 2%;
-		box-shadow: none;
-	}
-		.img-left {
-			background-position: -12% center;
-			padding-left: 35%;
-			padding-right: 2%;
-		}
-
-		.achieved-minimum-fb {
-			background-position: 2% center;
-			background-size: auto;
-			padding-left: 120px;
-			padding-right: 1em;
-		}
-
 	.page-book .tip {
 		padding-left: 1em;
 		background-image: none;
@@ -2928,51 +2962,6 @@ td.red {
 	.show-voice-chart a span {
 		display: none;
 	}
-
-	.lang-es .encourage-feedback,
-	.lang-en .encourage-feedback,
-	.lang-pt .encourage-feedback,
-	.lang-sw .encourage-feedback {
-		background: #f3f3f3;
-		padding: 3% 3% .5%;
-	}
-		.encourage-feedback p:last-of-type {
-			background-position: center bottom;
-			background-size: 50%;
-			background-repeat: no-repeat;
-			padding: 0 0 53%;
-		}
-			.lang-es .encourage-feedback p:last-of-type {
-				background-image: url(img/encourage-feedback-es.png);
-			}
-			.lang-sw .encourage-feedback p:last-of-type {
-				background-image: url(img/encourage-feedback-sw.png);
-			}
-			.lang-en .encourage-feedback p:last-of-type {
-				background-image: url(img/encourage-feedback-en.png);
-			}
-			.lang-pt .encourage-feedback p:last-of-type {
-				background-image: url(img/encourage-feedback-pt.png);
-			}
-
-		.achieved-minimum-fb h2 {
-			background: #f3f3f3 url(img/burning-guitar.png) top center / auto no-repeat;
-			padding-top: 100px;
-			padding-bottom: 0;
-			text-align: center;
-			margin-bottom: 0;
-		}
-			.encourage-feedback.achieved-minimum-fb p:last-of-type {
-				background: none;
-				padding: 0;
-				margin: 1em 0 .5em;
-			}
-
-		.achieved-minimum-fb.all-negative h2 {
-			background-image: none;
-			padding-top: 0;
-		}
-
 }
 
 
