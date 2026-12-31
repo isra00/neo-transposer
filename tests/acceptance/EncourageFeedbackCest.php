@@ -66,8 +66,7 @@ class EncourageFeedbackCest
 
             // Width of the screen => size of the picture and how much of its width is visible
             foreach ([390 => [100, .7], 1024 => [215, .85]] as $width => [$size, $visible]) {
-                $this->devTools($I, 'Emulation.setDeviceMetricsOverride', ['width' => $width, 'height' => 800, 'deviceScaleFactor' => 1, 'mobile' => false]);
-                $I->waitForJS("return innerWidth === $width && document.readyState === 'complete'", 10);
+                $this->setScreenWidth($I, $width);
 
                 $banner = $I->executeJS(<<<'JS'
                     const box = selector => document.querySelector('.encourage-feedback.img-left' + selector).getBoundingClientRect();
@@ -92,10 +91,52 @@ class EncourageFeedbackCest
         }
     }
 
+    #[Examples('#feedback-yes')]
+    #[Examples('#feedback-no')]
+    public function bannerAfterOneSongShouldShowItsPictureBelowTheTextOnVeryNarrowScreensInEveryLanguage(AcceptanceTester $I, Example $answer)
+    {
+        Shared::givenASpanishNewUserWithManualRangeInBookPage($I);
+        Shared::whenIGoToNthSongAndClickButton($I, 1, $answer[0]);
+
+        foreach (self::BOOK_URLS as $locale => $url) {
+            $I->amOnPage($url);
+            $this->setScreenWidth($I, 280);
+
+            $banner = $I->executeJS(<<<'JS'
+                const box = selector => document.querySelector('.encourage-feedback.img-left' + selector).getBoundingClientRect();
+                const contentWidth = box('').width - 32;
+                return {
+                    loaded: document.querySelector('.encourage-feedback img').naturalWidth > 0,
+                    titleWidth: box(' h2').width / contentWidth,
+                    textWidth: box(' p').width / contentWidth,
+                    pictureWidth: box(' img').width / contentWidth,
+                    offCentre: (box(' img').left + box(' img').right - box('').left - box('').right) / 2,
+                    spaceBelowText: box(' img').top - box(' p').bottom,
+                    visible: (box('').bottom - box(' img').top) / box(' img').height,
+                };
+            JS);
+
+            $where = "in $locale, 280 px wide";
+            Assert::assertTrue($banner['loaded'], "The picture loads $where");
+            Assert::assertEqualsWithDelta(1, $banner['titleWidth'], .01, "The title takes the full width $where");
+            Assert::assertEqualsWithDelta(1, $banner['textWidth'], .01, "The text takes the full width $where");
+            Assert::assertEqualsWithDelta(.75, $banner['pictureWidth'], .01, "Width of the picture $where");
+            Assert::assertEqualsWithDelta(0, $banner['offCentre'], 1, "The picture is centred $where");
+            Assert::assertEqualsWithDelta(16, $banner['spaceBelowText'], 1, "Space between text and picture $where");
+            Assert::assertEqualsWithDelta(2 / 3, $banner['visible'], .01, "The banner cuts the last third of the picture $where");
+        }
+    }
+
     // The browser is shared, so the next test must not get the screen of this one, even if it failed.
     public function _after(AcceptanceTester $I)
     {
         $this->devTools($I, 'Emulation.clearDeviceMetricsOverride');
+    }
+
+    private function setScreenWidth(AcceptanceTester $I, int $width): void
+    {
+        $this->devTools($I, 'Emulation.setDeviceMetricsOverride', ['width' => $width, 'height' => 800, 'deviceScaleFactor' => 1, 'mobile' => false]);
+        $I->waitForJS("return innerWidth === $width && document.readyState === 'complete'", 10);
     }
 
     // Chrome does not let a window be as narrow as a phone, so the screen is emulated.

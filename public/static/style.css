@@ -430,18 +430,23 @@ footer {
 	}
 }
 
-/* No room next to the text: the whole picture goes below */
+/* No room next to the text: the picture goes below. After one song, it is bigger, and
+   the bottom edge of the banner cuts off its last third. */
 @media only screen and (max-width: 21rem) {
-	.encourage-feedback:not(.img-left) {
+	.encourage-feedback {
 		display: block;
 	}
-		.encourage-feedback:not(.img-left) img {
+		.encourage-feedback img {
 			position: static;
 			display: block;
 			width: 50%;
 			height: auto;
 			margin: 1em auto 0;
 			transform: none;
+		}
+		.img-left img {
+			width: 75%;
+			margin-bottom: calc(-25% - 1em);
 		}
 }
 
