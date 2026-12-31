@@ -356,9 +356,9 @@ footer {
 		transform: translate(calc(100% * (1 - var(--picture-visible))), -50%);
 	}
 
-	/* Its text is shorter, so the picture is smaller and needs less room */
+	/* Its text is shorter, so the picture is smaller on narrow screens. On wide ones it is
+	   taller than the banner, which cuts it at the top and bottom. */
 	.img-left {
-		--picture-size: min(37vw, 125px);
 		grid-template-columns: var(--picture-column) minmax(0, 1fr);
 	}
 		.img-left h2,
@@ -368,6 +368,7 @@ footer {
 		.img-left img {
 			right: auto;
 			left: 0;
+			height: var(--picture-size);
 			transform: translate(calc(-100% * (1 - var(--picture-visible))), -50%);
 		}
 
@@ -387,13 +388,29 @@ footer {
 	}
 }
 
-/* The title takes the full width, and the picture is only next to the text */
+@media only screen and (max-width: 36rem) {
+	.img-left {
+		--picture-size: 230px;
+	}
+}
+
+@media only screen and (max-width: 32rem) {
+	.img-left {
+		--picture-size: 125px;
+	}
+}
+
+/* In the first banner, the title takes the full width, and the picture is only next to the text */
 @media only screen and (max-width: 27.49rem) {
-	.encourage-feedback h2 {
+	.encourage-feedback:not(.img-left) h2 {
 		grid-column: 1 / -1;
 	}
-	.encourage-feedback img {
+	.encourage-feedback:not(.img-left) img {
 		grid-row-start: 2;
+	}
+	.img-left {
+		--picture-size: 100px;
+		--picture-visible: .7;
 	}
 }
 
@@ -413,7 +430,8 @@ footer {
 	}
 }
 
-/* No room next to the text: the whole picture goes below */
+/* No room next to the text: the picture goes below. After one song, it is bigger, and
+   the bottom edge of the banner cuts off its last third. */
 @media only screen and (max-width: 21rem) {
 	.encourage-feedback {
 		display: block;
@@ -425,6 +443,10 @@ footer {
 			height: auto;
 			margin: 1em auto 0;
 			transform: none;
+		}
+		.img-left img {
+			width: 75%;
+			margin-bottom: calc(-25% - 1em);
 		}
 }
 
