@@ -32,4 +32,26 @@ final class ReceiveFeedbackTest extends TestCase
             'id_user' => $idUser, 'id_song' => $idSong, 'worked' => 1, 'pc_status' => null,
         ]);
     }
+
+    public function test_feedback_for_unknown_song_is_rejected(): void
+    {
+        $this->withSession(['user' => new User('a@example.com', 999999, new NotesRange('A1', 'E3'), 2)])
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->post('/feedback', ['id_song' => 4294967295, 'worked' => 1])
+            ->assertStatus(400);
+
+        $this->assertDatabaseMissing('transposition_feedback', ['id_user' => 999999]);
+    }
+
+    public function test_feedback_from_user_without_voice_range_is_rejected(): void
+    {
+        $idSong = DB::table('song')->value('id_song');
+
+        $this->withSession(['user' => new User('a@example.com', 999999, new NotesRange(), 2)])
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->post('/feedback', ['id_song' => $idSong, 'worked' => 1])
+            ->assertStatus(400);
+
+        $this->assertDatabaseMissing('transposition_feedback', ['id_user' => 999999]);
+    }
 }

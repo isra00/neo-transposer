@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use NeoTransposer\Domain\Service\FeedbackRecorder;
 
 /**
@@ -26,6 +27,15 @@ class ReceiveFeedbackController extends Controller
 
         if (empty($request->get('id_song')) || $request->get('worked') === null) {
             return response()->json(['error' => 'Parameters id_song and worked are mandatory'], 400);
+        }
+
+        // The song page sends users without a voice range to set it, so they never see the form.
+        if (!$user->hasRange()) {
+            return response()->json(['error' => 'The user has no voice range'], 400);
+        }
+
+        if (!DB::table('song')->where('id_song', (int) $request->get('id_song'))->exists()) {
+            return response()->json(['error' => 'The song does not exist'], 400);
         }
 
         $feedbackRecorder->recordFeedback(

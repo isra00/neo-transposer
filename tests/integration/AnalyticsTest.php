@@ -85,9 +85,11 @@ final class AnalyticsTest extends TestCase
     {
         $this->logIn(new NotesRange('A1', 'E3'));
 
+        $idSongs = DB::table('song')->limit(2)->pluck('id_song');
+
         // First 1 of 1 worked, then 1 of 2.
         foreach ([[1, '1'], [0, '0.5']] as $i => [$worked, $expected]) {
-            $this->post('/feedback', ['id_song' => $i + 1, 'worked' => $worked], ['X-Requested-With' => 'XMLHttpRequest'])
+            $this->post('/feedback', ['id_song' => $idSongs[$i], 'worked' => $worked], ['X-Requested-With' => 'XMLHttpRequest'])
                 ->assertOk();
 
             $this->assertUserProperties(
