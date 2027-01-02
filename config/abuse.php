@@ -18,7 +18,8 @@ return [
     'rate_limits' => [
         'login'         => ['per_minute' => 20, 'per_hour' => 60],
         'set-user-data' => ['per_minute' => 30, 'per_hour' => 60],
-        // Real users send at most ~3/min; the page silently ignores a 429 here, so leave headroom.
-        'feedback'      => ['per_minute' => 10],
+        // The page silently ignores a 429 here, so leave headroom. The busiest real hour from one
+        // IP between 2026-12-06 and 2027-01-02 had 30.
+        'feedback'      => ['per_minute' => 10, 'per_hour' => 100],
     ],
 ];
